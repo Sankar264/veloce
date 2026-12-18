@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+{# Hero: swap the photo URL for your own banner. bg-ink shows if the photo is blocked. #}
+<section class="relative bg-ink text-white bg-cover bg-center" style="background-image:linear-gradient(90deg,rgba(17,24,39,.88),rgba(17,24,39,.35)),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=80')">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-28 sm:py-40">
+    <h1 class="font-serif font-semibold text-4xl sm:text-6xl leading-[1.08] max-w-2xl">Considered things, made to last.</h1>
+    <p class="mt-5 max-w-md text-gray-200 text-lg">Bags, desk gear and everyday clothing chosen for how well they wear, not how loudly they sell.</p>
+    <a href="#shop" class="inline-block mt-9 rounded-full bg-accent hover:bg-blue-700 transition-colors px-8 py-3.5 font-semibold">Shop collection</a>
+  </div>
+</section>
+{% if category_cards %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 -mt-12 relative z-10">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    {% for name, photo in category_cards.items() %}
+    <a href="{{ url_for('products', category=name) }}" class="group relative h-40 rounded-2xl overflow-hidden bg-gray-200 shadow-lg shadow-gray-900/10">
+      <img src="{{ photo|img_src }}" alt="" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+      <span class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></span>
+      <span class="absolute bottom-4 left-5 font-serif text-xl text-white">{{ name }}</span>
+    </a>{% endfor %}
+  </div>
+</section>{% endif %}
+<section id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 scroll-mt-20">
+  <div class="flex items-end justify-between mb-8"><h2 class="font-serif font-semibold text-3xl">New in</h2><a href="{{ url_for('products') }}" class="text-sm font-medium text-accent hover:underline">View all products</a></div>
+  {% if products %}<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">{% for product in products %}{% include "_card.html" %}{% endfor %}</div>
+  {% else %}<p class="py-16 text-center text-gray-500">No products yet. Start the app with <code>python app.py</code> to load the demo catalog.</p>{% endif %}
+</section>
+{% endblock %}

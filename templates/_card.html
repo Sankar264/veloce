@@ -1,0 +1,20 @@
+{# Product card. Expects `product` = {id, name, category, price, quantity, image_path} #}
+<article class="bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col hover:shadow-xl hover:shadow-gray-900/5 hover:-translate-y-0.5 transition duration-300">
+  <a href="{{ url_for('product_details', product_id=product.id) }}" class="block aspect-[4/5] bg-gray-100 overflow-hidden">
+    <img src="{{ product.image_path|img_src }}" alt="{{ product.name }}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+  </a>
+  <div class="p-4 flex flex-col flex-1">
+    <p class="text-xs text-gray-500">{{ product.category }}</p>
+    <a href="{{ url_for('product_details', product_id=product.id) }}" class="font-semibold leading-snug mt-0.5 hover:text-accent transition-colors">{{ product.name }}</a>
+    <p class="mt-2 font-semibold">{{ product.price|inr }}</p>
+    <p class="text-xs mt-1 {{ 'text-green-600' if product.quantity > 0 else 'text-gray-400' }}">{{ 'In stock' if product.quantity > 0 else 'Out of stock' }}</p>
+    {% if product.quantity > 0 %}
+      {% if session.get('id') %}
+      <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}" data-busy class="mt-auto pt-4">
+        <input type="hidden" name="cart_token" value="{{ cart_token }}">
+        <button type="submit" class="w-full rounded-full bg-ink hover:bg-accent text-white text-sm font-semibold py-2.5 transition-colors">Add to cart</button>
+      </form>
+      {% else %}<a href="{{ url_for('login') }}" class="mt-auto block text-center rounded-full border border-ink text-sm font-semibold py-2.5 hover:bg-ink hover:text-white transition-colors">Log in to buy</a>{% endif %}
+    {% endif %}
+  </div>
+</article>

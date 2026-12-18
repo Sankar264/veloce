@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Veloce - Considered gear{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={theme:{extend:{colors:{canvas:'#FAFAFA',ink:'#111827',accent:'#2563EB'},fontFamily:{sans:['Inter','system-ui','sans-serif'],serif:['"Playfair Display"','Georgia','serif']}}}}</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased min-h-screen flex flex-col">
+
+  {# ===== Sticky glass navbar. Context from app.py: cart_count, nav_categories, session ===== #}
+  <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-gray-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-6">
+      <a href="{{ url_for('home') }}" class="font-serif font-bold text-2xl tracking-tight">Veloce</a>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-gray-600">
+        <a class="hover:text-ink transition-colors" href="{{ url_for('products') }}">Shop</a>
+        {% for c in nav_categories %}<a class="hover:text-ink transition-colors" href="{{ url_for('products', category=c) }}">{{ c }}</a>{% endfor %}
+      </nav>
+      <form action="{{ url_for('products') }}" method="get" class="hidden md:block flex-1 max-w-sm ml-auto">
+        <label class="relative block"><span class="sr-only">Search products</span>
+          <svg class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search backpacks, keyboards, hoodies" class="w-full rounded-full bg-white/80 border border-gray-200 pl-11 pr-4 py-2 text-sm focus:outline-none focus:border-ink transition">
+        </label>
+      </form>
+      <div class="flex items-center gap-1 ml-auto md:ml-0">
+        {% if session.get('id') %}
+        <a href="{{ url_for('order_history') }}" class="hidden sm:block px-3 py-2 text-sm font-medium text-gray-600 hover:text-ink">My orders</a>
+        <a href="{{ url_for('logout') }}" class="hidden sm:block px-3 py-2 text-sm font-medium text-gray-600 hover:text-ink">Log out</a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="hidden sm:block px-3 py-2 text-sm font-medium text-gray-600 hover:text-ink">Log in</a>
+        {% endif %}
+        <a href="{{ url_for('login') if not session.get('id') else url_for('order_history') }}" aria-label="Account" class="w-10 h-10 grid place-items-center rounded-full hover:bg-gray-100 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></a>
+        <a href="{{ url_for('view_cart') }}" aria-label="Shopping bag, {{ cart_count }} items" class="relative w-10 h-10 grid place-items-center rounded-full hover:bg-gray-100 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+          {% if cart_count %}<span class="absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-accent text-white text-[11px] font-semibold grid place-items-center">{{ cart_count }}</span>{% endif %}
+        </a>
+        <button id="menu-btn" aria-label="Menu" aria-expanded="false" class="lg:hidden w-10 h-10 grid place-items-center rounded-full hover:bg-gray-100"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-gray-200/70 bg-white px-4 py-4 space-y-3">
+      <form action="{{ url_for('products') }}" method="get"><input type="search" name="q" placeholder="Search" class="w-full rounded-full border border-gray-200 px-4 py-2 text-sm"></form>
+      <a class="block py-1 font-medium" href="{{ url_for('products') }}">Shop</a>
+      {% for c in nav_categories %}<a class="block py-1 font-medium" href="{{ url_for('products', category=c) }}">{{ c }}</a>{% endfor %}
+      {% if session.get('id') %}<a class="block py-1 font-medium" href="{{ url_for('order_history') }}">My orders</a><a class="block py-1 font-medium" href="{{ url_for('logout') }}">Log out</a>
+      {% else %}<a class="block py-1 font-medium" href="{{ url_for('login') }}">Log in</a><a class="block py-1 font-medium" href="{{ url_for('register') }}">Register</a>{% endif %}
+    </div>
+  </header>
+
+  {# ===== Flash messages. flash('text', 'success' | 'info' | 'warning' | 'danger') ===== #}
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-4 space-y-2" id="flashes">
+    {% for cat, msg in messages %}
+    <div role="status" class="flex items-center justify-between gap-4 rounded-xl px-4 py-3 text-sm border {{ 'bg-green-50 border-green-200 text-green-800' if cat == 'success' else ('bg-red-50 border-red-200 text-red-800' if cat in ('danger','error') else ('bg-amber-50 border-amber-200 text-amber-800' if cat == 'warning' else 'bg-blue-50 border-blue-200 text-blue-800')) }}">
+      <span>{{ msg }}</span><button type="button" data-dismiss aria-label="Dismiss" class="text-lg leading-none opacity-60 hover:opacity-100">&times;</button>
+    </div>{% endfor %}
+  </div>{% endif %}{% endwith %}
+
+  <main class="flex-1">{% block content %}{% endblock %}</main>
+
+  <footer class="bg-ink text-gray-300 mt-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+      <div><p class="font-serif text-2xl text-white">Veloce</p><p class="mt-3 text-gray-400 leading-relaxed">Everyday carry, desk gear and plain good clothes, built to be used for years.</p></div>
+      <div><p class="font-semibold text-white mb-3">Shop</p><ul class="space-y-2"><li><a class="hover:text-white" href="{{ url_for('products') }}">All products</a></li>{% for c in nav_categories %}<li><a class="hover:text-white transition-colors" href="{{ url_for('products', category=c) }}">{{ c }}</a></li>{% endfor %}</ul></div>
+      <div><p class="font-semibold text-white mb-3">Account</p><ul class="space-y-2"><li><a class="hover:text-white" href="{{ url_for('view_cart') }}">Your bag</a></li><li><a class="hover:text-white" href="{{ url_for('order_history') }}">My orders</a></li><li><a class="hover:text-white" href="{{ url_for('register') }}">Create account</a></li></ul></div>
+      <div><p class="font-semibold text-white mb-3">Stay in touch</p>
+        <form onsubmit="event.preventDefault();this.querySelector('button').textContent='Subscribed';this.reset()" class="flex gap-2"><input type="email" required placeholder="Email address" aria-label="Email address" class="min-w-0 flex-1 rounded-full bg-white/10 border border-white/10 px-4 py-2 placeholder-gray-500 focus:outline-none focus:border-accent"><button class="rounded-full bg-accent text-white px-4 py-2 font-semibold hover:bg-blue-700 transition-colors">Join</button></form></div>
+    </div>
+    <p class="border-t border-white/10 text-center text-xs text-gray-500 py-5">&copy; 2026 Veloce. Photography from Unsplash.</p>
+  </footer>
+
+  <script>
+    var mb=document.getElementById('menu-btn'),mm=document.getElementById('mobile-menu');
+    mb.addEventListener('click',function(){var o=mm.classList.toggle('hidden');mb.setAttribute('aria-expanded',String(!o));});
+    document.querySelectorAll('[data-dismiss]').forEach(function(b){b.addEventListener('click',function(){b.parentElement.remove();});});
+    setTimeout(function(){var f=document.getElementById('flashes');if(f)f.remove();},6000);
+    document.querySelectorAll('form[data-busy]').forEach(function(f){f.addEventListener('submit',function(){var b=f.querySelector('button[type=submit]');if(b){b.textContent='Please wait...';b.classList.add('opacity-70');}});});
+    document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb){t.dataset.fb=1;t.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Crect width='4' height='5' fill='%23e5e7eb'/%3E%3C/svg%3E";}},true);
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

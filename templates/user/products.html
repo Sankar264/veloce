@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Shop | Veloce{% endblock %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
+  <h1 class="font-serif font-semibold text-4xl">{{ selected_category or ('Results for "' ~ search ~ '"' if search else 'All products') }}</h1>
+  {% if catalog_unavailable %}<p role="alert" class="mt-8 text-gray-500">Products are temporarily unavailable. Please try again soon.</p>
+  {% else %}
+  <form method="get" action="{{ url_for('products') }}" class="mt-6 flex flex-wrap gap-3 items-center">
+    <input name="q" type="search" value="{{ search }}" placeholder="Search by name" aria-label="Search products" class="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm w-64 focus:outline-none focus:border-ink">
+    <select name="category" aria-label="Category" class="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm">
+      <option value="">All categories</option>
+      {% for row in categories %}<option value="{{ row.category }}" {{ 'selected' if row.category == selected_category }}>{{ row.category }}</option>{% endfor %}
+    </select>
+    <button class="rounded-full bg-ink text-white px-5 py-2 text-sm font-semibold hover:bg-accent transition-colors">Search</button>
+    {% if search or selected_category %}<a href="{{ url_for('products') }}" class="text-sm text-accent font-medium hover:underline">Clear</a>{% endif %}
+  </form>
+  <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    {% for product in products %}{% include "_card.html" %}
+    {% else %}<p class="col-span-full py-12 text-center text-gray-500">{{ 'No products found in ' ~ selected_category ~ '.' if selected_category else 'No products match your search.' }}</p>{% endfor %}
+  </div>{% endif %}
+</section>
+{% endblock %}
